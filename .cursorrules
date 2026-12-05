@@ -1,17 +1,43 @@
-# Journey Folder
+# .cursorrules
 
-**MANTRA:** Comfort of the folder loop above feature count.
-Master: open → find row → expand in place → Готово → stay there.
-Partner: open snapshot → time + address on first screen.
+## CORE PHILOSOPHY & MANTRA
 
-UI craft: `.cursor/product/ui-craft.md`. Stack: `tasks/stack.md`.
-Viewport QA: `.cursor/skills/responsive-testing/SKILL.md`.
+You are working on Repdraft: **mobile (React Native / Expo in `mobile/`)** + **web/PWA (SvelteKit)**, shared `src/lib/domain`.
 
-## Rules
+**MANTRA:** Maximum UI/UX comfort and flawless basic experience in MVP above any new features. Every decision must speed up or simplify the athlete's workflow in the gym.
 
-1. Touch targets ≥ 44×44. Status in words, not color alone.
-2. Persist on Готово via TripStore; never from a reducer. Show «Не сохранено» honestly.
-3. Phone view (`mode-view`): hide `.edit-only`.
-4. No purple/glow/dashboard chrome. Folder palette only.
-5. Domain (`src/domain`) stays free of React/DOM.
-6. User-facing copy: hyphen `-`, never em/en dash.
+Also: **IMPROVE THE EXPERIENCE. NOT THE FEATURE COUNT.**  
+And: **FAST ON WEAK DEVICES** - optimize so the app stays usable on old/low-end phones (long lists, media, import, live session). Prefer pagination, deferred work, lean renders; avoid main-thread jank and heavy payloads by default.
+
+Rewrite: `.cursor/product/native-rewrite-plan.md`. Metric: phone → completed set.
+
+Sacred loop:
+
+```text
+Open → Pick workout → Preview → Start → Set → Weight × reps → Next → Finish → Saved result
+```
+
+If that loop is not excellent, ignore charts, AI, social, and other extras. Delivery: RN mobile + web/PWA (see `.cursor/product/delivery.md`). Do not add Capacitor/Cordova shells. Watch apps are separate native UI, not a shrunk phone screen.
+
+**Dual client:** develop **web/PWA too** wherever the feature does not need native APIs (domain + storage + Svelte UI in the same task as RN when adding product surface). Native-only: HealthKit/Health Connect, watch, Expo native modules. Full rule: `.cursor/rules/dual-client-parity.mdc`.
+
+## STRICT CODING RULES
+
+1. **ALWAYS test touch targets:** Interactive controls MUST be at least **48×48px** (`min-height: 48px; min-width: 48px` or Tailwind `min-h-[48px] min-w-[48px]`). Prefer existing `.btn-*` / layout tokens when they already meet this.
+2. **NEVER** add unnecessary dependencies unless the user explicitly asks.
+3. **PREFER bottom sheets** (drawer from the bottom) over centered modals/dialogs on mobile. Reuse existing sheet/overlay patterns in the repo; do **not** add `vaul` / new drawer libs unless requested.
+4. **NO BLOCKING LOADERS:** Prefer Optimistic UI or Skeleton (`PageSkeleton` / local placeholders) over full-screen loading spinners.
+5. **OFFLINE-FIRST:** Persist mutations via domain → client storage (web: localStorage / RN: AsyncStorage) before any network/Supabase sync. Do not invent React Query.
+6. **TYPE SAFETY:** Do not use `any`. Prefer strict TypeScript types/interfaces. Exhaustive `switch` on unions (`never` in default).
+7. **NO BREAKING CHANGES:** Do not refactor unrelated files or change working database/storage schemas unless explicitly instructed.
+8. Respect layers: `domain` stays pure; UI does not talk to Supabase/storage directly except established panel/repo paths.
+9. **USER-FACING COPY:** No em-dash (`—`) or en-dash (`–`) as punctuation in UI strings, meta, or docs shown to users. Use a period, comma, colon, or hyphen (`-`). Empty placeholders: hyphen (`-`), not em-dash. Avoid LLM tells: filler verbs (elevate, seamless, unleash), mock-poetic labels, performative micro-copy.
+
+## WORKFLOW & VERIFICATION
+
+- Keep changes isolated and self-contained per task.
+- Run **`npm run check:parity`** when both clients (or tokens/i18n) touched; **`npm run check`** for web-only work (not `npm run validate` - that script does not exist here). i18n: one file `src/lib/i18n/messages.ts`. Design tokens: `src/lib/design/tokens.ts` then `npm run build:tokens`.
+- Do not introduce new console errors or warnings.
+- Follow release branches: `cursor/vX.Y.Z-slug` - see `.cursor/rules/release-branches.mdc`.
+- Product north star: `.cursor/rules/mvp.mdc` + `.cursor/product/native-rewrite-plan.md`.
+- Agent context home: `.cursor/` (map: `.cursor/INDEX.md`).

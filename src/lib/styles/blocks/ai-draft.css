@@ -1,0 +1,697 @@
+/* /ai — draft with AI; imported only by that route */
+
+.ai-draft-page {
+	--screen-header-content-gap: 0.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding-bottom: 0.75rem;
+}
+
+.ai-draft-page .screen-header {
+	margin-bottom: 0;
+}
+
+.ai-draft-page__gate {
+	display: flex;
+	flex: 1;
+	align-items: stretch;
+	justify-content: flex-start;
+	padding-block: 0.25rem 0.5rem;
+}
+
+.ai-draft-page__gate :global(.empty-state-beam) {
+	width: 100%;
+	max-width: 24rem;
+}
+
+.ai-draft-page__modes {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.25rem;
+	padding: 0.25rem;
+	border-radius: 999px;
+	border: 1px solid var(--color-border);
+	background: color-mix(in srgb, var(--color-surface-muted) 55%, var(--color-surface));
+}
+
+.ai-draft-page__mode {
+	appearance: none;
+	margin: 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--color-muted);
+	font: inherit;
+	font-weight: 650;
+	font-size: 0.9rem;
+	line-height: 1.2;
+	cursor: pointer;
+	padding-inline: 0.75rem;
+}
+
+.ai-draft-page__mode.is-active {
+	background: var(--color-accent-muted);
+	color: var(--color-accent-text);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.ai-draft-page__mode:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+
+.ai-draft-page__ai-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+.ai-draft-page__ai-bar--compact {
+	gap: 0.35rem;
+}
+
+.ai-draft-page__ai-bar--compact .ai-draft-page__ai-badge {
+	padding: 0.15rem 0.45rem 0.15rem 0.35rem;
+	font-size: 0.6875rem;
+	background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.ai-draft-page__ai-bar--compact .ai-draft-page__provider {
+	padding: 0.1rem 0.4rem;
+	border-color: color-mix(in srgb, var(--color-border) 80%, transparent);
+	background: transparent;
+	font-weight: 500;
+}
+
+.ai-draft-page__ai-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-width: 0;
+	padding: 0.2rem 0.55rem 0.2rem 0.4rem;
+	border-radius: 999px;
+	background: var(--color-accent-muted);
+	color: var(--color-accent-text);
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.3;
+}
+
+.ai-draft-page__ai-badge .lucide-icon-wrap {
+	flex-shrink: 0;
+	color: var(--color-accent-text);
+}
+
+.ai-draft-page__provider {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.15rem 0.5rem;
+	border-radius: 999px;
+	border: 1px solid var(--color-border);
+	background: color-mix(in srgb, var(--color-muted) 8%, var(--color-surface));
+	font-size: 0.6875rem;
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: 0.01em;
+	color: var(--color-muted);
+}
+
+.ai-draft-page__examples {
+	min-width: 0;
+}
+
+.ai-draft-page__chips {
+	margin: 0;
+	min-height: 0;
+	gap: 0.375rem;
+	/* Chip hit-area (::after) reaches 0.375rem past the row; park that inside the
+	   strip's padding box so the tape keeps zero vertical scrollable overflow. */
+	padding-block: 0.375rem;
+	margin-block: -0.375rem;
+	/*
+	 * Short edge fade: enough to soften a clipped chip at the right, small enough
+	 * that a selected pill sitting flush at the edge is not wiped out. The old
+	 * 1.25rem fade dissolved the whole tail of the active chip.
+	 */
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 0.5rem), transparent);
+	mask-image: linear-gradient(to right, #000 calc(100% - 0.5rem), transparent);
+}
+
+.catalog-filter-chip.ai-draft-page__chip {
+	/* Flat pill visually; ::after keeps ≥48 hit without turning short labels into circles. */
+	position: relative;
+	min-height: 2.25rem;
+	min-width: 0;
+	height: 2.25rem;
+	padding: 0 0.9rem;
+	font-size: 0.8125rem;
+	line-height: 1;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.catalog-filter-chip.ai-draft-page__chip::after {
+	content: '';
+	position: absolute;
+	inset: -0.375rem -0.15rem;
+	display: block;
+}
+
+.catalog-filter-chip.ai-draft-page__chip:active:not(:disabled) {
+	transform: scale(0.98);
+	transition-duration: 0s;
+}
+
+/*
+ * Selected example: an opaque brand pill instead of a translucent accent tint.
+ * The chip sits on the gooey blob, so a see-through background mixed purple with
+ * lavender and the label lost contrast. An opaque fill keeps the label at a
+ * fixed ratio in both themes; the blob stays underneath as the sliding motion.
+ */
+.ai-draft-page .catalog-filter-chip.ai-draft-page__chip.is-active,
+.ai-draft-page [data-slot='button'].catalog-filter-chip.ai-draft-page__chip.is-active {
+	border-color: transparent;
+	background: var(--color-accent-fill);
+	color: var(--color-accent-ink);
+	-webkit-text-fill-color: var(--color-accent-ink);
+	font-weight: 600;
+}
+
+.ai-draft-page .catalog-filter-chip.ai-draft-page__chip.is-active:hover,
+.ai-draft-page
+	[data-slot='button'].catalog-filter-chip.ai-draft-page__chip.is-active:hover:not(:disabled) {
+	border-color: transparent;
+	background: var(--color-accent-hover);
+	color: var(--color-accent-ink);
+	-webkit-text-fill-color: var(--color-accent-ink);
+}
+
+/* The shared `.is-active` rule silences the ring; keep it for the filled pill. */
+.ai-draft-page .catalog-filter-chip.ai-draft-page__chip:focus-visible {
+	box-shadow: var(--focus-ring);
+}
+
+.ai-draft-page__form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+/* Pro-only recognize: quiet under Generate, not a second CTA. */
+.ai-draft-page__recognize {
+	margin-top: 0.15rem;
+	color: var(--color-muted);
+	font-weight: 550;
+}
+
+.ai-draft-page__field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.ai-draft-page__label-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+.ai-draft-page__counter {
+	font-size: 0.6875rem;
+	color: var(--color-muted);
+	font-variant-numeric: tabular-nums;
+	flex: 0 0 auto;
+}
+
+.ai-draft-page__skeleton-beam--live {
+	--fx-beam-color: var(--color-accent-text);
+	--fx-beam-highlight: color-mix(in srgb, var(--color-accent-text) 55%, white);
+}
+
+.ai-draft-page__composer {
+	position: relative;
+	border-radius: var(--radius-control);
+}
+
+/* Soft ambient around the field; survives textarea focus reset. */
+.ai-draft-page__composer::before {
+	content: '';
+	position: absolute;
+	inset: -1px;
+	z-index: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent),
+		0 0 12px color-mix(in srgb, var(--color-accent) 18%, transparent);
+	transition: box-shadow 150ms ease;
+}
+
+html[data-theme='light'] .ai-draft-page__composer::before {
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--color-accent) 22%, transparent),
+		0 0 10px color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.ai-draft-page__composer:focus-within::before,
+.ai-draft-page__composer--listening::before,
+.ai-draft-page__composer--busy::before {
+	box-shadow:
+		0 0 0 1.5px color-mix(in srgb, var(--color-accent) 48%, transparent),
+		0 0 16px color-mix(in srgb, var(--color-accent) 28%, transparent),
+		0 0 36px color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+html[data-theme='light'] .ai-draft-page__composer:focus-within::before,
+html[data-theme='light'] .ai-draft-page__composer--listening::before,
+html[data-theme='light'] .ai-draft-page__composer--busy::before {
+	box-shadow:
+		0 0 0 1.5px color-mix(in srgb, var(--color-accent) 38%, transparent),
+		0 0 14px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+/* Same grow/center recipe as PR notes; mic inset like pr-note-field--has-clear */
+textarea.pr-note-field.ai-draft-page__brief {
+	position: relative;
+	z-index: 1;
+	padding-right: calc(var(--control-height) + 0.5rem);
+	scroll-margin-top: 5rem;
+	scroll-margin-bottom: 6rem;
+	/* Neon lives on ::before — no solid field border (avoids double outline) */
+	border-color: transparent;
+	box-shadow: none;
+	background: color-mix(in srgb, var(--color-accent) 5%, var(--color-field));
+}
+
+.ai-draft-page__composer--has-clear textarea.pr-note-field.ai-draft-page__brief {
+	padding-right: calc(2 * var(--control-height) + 0.75rem);
+}
+
+textarea.pr-note-field.ai-draft-page__brief:focus,
+textarea.pr-note-field.ai-draft-page__brief:focus-visible,
+.ai-draft-page__composer--listening textarea.pr-note-field.ai-draft-page__brief,
+.ai-draft-page__composer--busy textarea.pr-note-field.ai-draft-page__brief {
+	border-color: transparent;
+	box-shadow: none;
+}
+
+.ai-draft-page__clear,
+.ai-draft-page__mic {
+	position: absolute;
+	top: 50%;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--control-height);
+	height: var(--control-height);
+	min-width: var(--control-height);
+	min-height: var(--control-height);
+	border: 0;
+	border-radius: 0.55rem;
+	background: transparent;
+	color: var(--color-muted);
+	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	transform: translateY(-50%);
+	transition:
+		background 150ms ease,
+		color 150ms ease,
+		transform 100ms ease;
+}
+
+.ai-draft-page__clear {
+	inset-inline-end: calc(var(--control-height) + 0.35rem);
+}
+
+.ai-draft-page__mic {
+	inset-inline-end: 0.15rem;
+}
+
+@media (hover: hover) {
+	.ai-draft-page__clear:hover:not(:disabled),
+	.ai-draft-page__mic:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+		color: var(--color-accent-text);
+	}
+}
+
+.ai-draft-page__clear:focus-visible,
+.ai-draft-page__mic:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
+}
+
+.ai-draft-page__clear:active:not(:disabled),
+.ai-draft-page__mic:active:not(:disabled) {
+	transform: translateY(-50%) scale(0.96);
+	transition-duration: 0s;
+}
+
+.ai-draft-page__clear:disabled,
+.ai-draft-page__mic:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* Recording only — solid plate stays inside the field */
+.ai-draft-page__mic--active {
+	background: var(--color-accent-fill);
+	color: var(--color-accent-ink);
+}
+
+.ai-draft-page__hint,
+.ai-draft-page__listening {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin: 0;
+	font-size: 0.75rem;
+	line-height: 1.35;
+	color: var(--color-accent-text);
+	font-weight: 500;
+}
+
+.ai-draft-page__hint {
+	color: var(--color-muted);
+}
+
+.ai-draft-page__bot {
+	flex-shrink: 0;
+}
+
+.ai-draft-page__wave {
+	min-width: 0;
+	/* `.fx-wave` clips square, so the BorderBeam glow around the skeleton/plan
+	   card was cut into a flat square that filled the card's rounded corners
+	   (the corner read as square). Clip with the same radius as the card. */
+	border-radius: var(--radius-panel);
+}
+
+.ai-draft-page__plan-beam,
+.ai-draft-page__skeleton-beam {
+	border-radius: var(--radius-panel);
+}
+
+.ai-draft-page__plan-beam .ai-draft-page__plan {
+	margin: 0;
+}
+
+.ai-draft-page__skeleton-beam .ai-draft-page__skeleton {
+	margin: 0;
+}
+
+.ai-draft-page__error {
+	margin: 0;
+	font-size: 0.8125rem;
+	line-height: 1.35;
+	color: var(--color-danger, #c44);
+}
+
+.ai-draft-page__checking {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 3rem;
+	padding: 0.5rem 0;
+	color: var(--color-muted);
+	font-size: 0.8125rem;
+}
+
+.ai-draft-page__orbs {
+	display: flex;
+	justify-content: center;
+	margin: 0.25rem 0 0.85rem;
+}
+
+.ai-draft-page__skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 0.875rem;
+	border-radius: var(--radius-panel);
+	border: 1px solid var(--color-border);
+	background: var(--color-surface);
+}
+
+.ai-draft-page__skeleton-line {
+	border-radius: 0.375rem;
+	background: linear-gradient(
+		90deg,
+		var(--skeleton-base) 0%,
+		var(--skeleton-shine) 45%,
+		var(--skeleton-base) 100%
+	);
+	background-size: 200% 100%;
+	animation: ai-draft-shimmer 1.6s linear infinite;
+	animation-delay: 280ms;
+	opacity: 0;
+	animation-fill-mode: forwards;
+}
+
+.ai-draft-page__skeleton-line--title {
+	width: 48%;
+	height: 1.05rem;
+}
+
+.ai-draft-page__skeleton-line--meta {
+	width: 28%;
+	height: 0.75rem;
+}
+
+.ai-draft-page__skeleton-line--row {
+	width: 100%;
+	height: 2.75rem;
+	border-radius: 0.5rem;
+}
+
+.ai-draft-page__skeleton-line--row:nth-child(4) {
+	width: 92%;
+}
+
+.ai-draft-page__skeleton-line--row:nth-child(5) {
+	width: 96%;
+}
+
+.ai-draft-page__skeleton-line--row:nth-child(6) {
+	width: 88%;
+}
+
+@keyframes ai-draft-shimmer {
+	0% {
+		opacity: 1;
+		background-position: 100% 0;
+	}
+	100% {
+		opacity: 1;
+		background-position: -100% 0;
+	}
+}
+
+.ai-draft-page__plan {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 0.875rem;
+	scroll-margin-top: 5rem;
+}
+
+.ai-draft-page__plan-head {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	min-width: 0;
+}
+
+.ai-draft-page__plan-title {
+	margin: 0;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+
+.ai-draft-page__plan-meta {
+	margin: 0;
+	font-size: 0.75rem;
+	line-height: 1.35;
+	color: var(--color-muted);
+}
+
+.ai-draft-page__plan-meta-sub {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.6875rem;
+	line-height: 1.35;
+	color: var(--color-muted);
+}
+
+.ai-draft-page__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	border-top: 1px solid var(--color-border);
+}
+
+.ai-draft-page__exercise {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.625rem;
+	min-width: 0;
+	padding: 0.625rem 0.125rem;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.ai-draft-page__exercise-num {
+	flex: 0 0 1.375rem;
+	width: 1.375rem;
+	height: 1.375rem;
+	margin-top: 0.125rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: var(--color-accent-muted);
+	color: var(--color-accent-text);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.ai-draft-page__exercise-body {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	min-width: 0;
+}
+
+.ai-draft-page__exercise-title {
+	font-size: 0.875rem;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+	color: inherit;
+	text-decoration: none;
+}
+
+a.ai-draft-page__exercise-title:hover {
+	color: var(--color-accent-text);
+}
+
+a.ai-draft-page__exercise-title:focus-visible {
+	outline: none;
+	border-radius: 0.25rem;
+	box-shadow: var(--focus-ring);
+}
+
+.ai-draft-page__exercise-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 0.5rem;
+	min-width: 0;
+}
+
+.ai-draft-page__exercise-badge {
+	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	padding: 0.0625rem 0.375rem;
+	border-radius: 0.25rem;
+	border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+	background: color-mix(in srgb, var(--color-muted) 12%, var(--color-surface));
+	font-size: 0.625rem;
+	color: color-mix(in srgb, var(--color-muted) 55%, var(--color-ink));
+}
+
+.ai-draft-page__exercise-spec {
+	font-size: 0.75rem;
+	line-height: 1.3;
+	color: var(--color-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.ai-draft-page__plan-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.ai-draft-page__feedback {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	padding-top: 0.25rem;
+	border-top: 1px solid var(--color-border);
+}
+
+.ai-draft-page__feedback-label {
+	font-size: 0.85rem;
+	color: var(--color-muted);
+}
+
+.ai-draft-page__feedback-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-height: 2.75rem;
+	padding: 0 0.85rem;
+	border-radius: var(--radius-button);
+	border: 1px solid var(--color-border);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.ai-draft-page__feedback-btn[aria-pressed='true'] {
+	border-color: var(--color-accent);
+	color: var(--color-accent-text);
+}
+
+.ai-draft-page__feedback-thanks {
+	font-size: 0.85rem;
+	color: var(--color-accent-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ai-draft-page__composer::before,
+	.ai-draft-page__clear,
+	.ai-draft-page__mic,
+	.catalog-filter-chip.ai-draft-page__chip {
+		transition: none;
+	}
+
+	.catalog-filter-chip.ai-draft-page__chip:active:not(:disabled) {
+		transform: none;
+	}
+
+	.ai-draft-page__clear:active:not(:disabled),
+	.ai-draft-page__mic:active:not(:disabled) {
+		transform: translateY(-50%);
+	}
+
+	.ai-draft-page__skeleton-line {
+		animation: none;
+		opacity: 1;
+	}
+}

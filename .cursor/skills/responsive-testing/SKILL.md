@@ -1,42 +1,66 @@
 ---
 name: responsive-testing
 description: >-
-  Visual QA for Journey Folder. Use when changing UI/layout, sticky chips,
-  glance hero, or inline expand editors. Check 390px and 375px plus laptop editor.
+  Visual QA and mobile ergonomics for Repdraft. Use when changing UI/layout,
+  bottom bars, FABs, live workout screen, or keyboard-heavy inputs. Opens pages
+  via browser MCP at 375px and 390px, screenshots, checks action buttons visibility.
 ---
 
-# Visual QA (Journey Folder)
+# Visual QA & Mobile Ergonomics
 
-Folder-first, not dashboard. Mobile partner glance and laptop expand are the bar.
+Repdraft is **mobile/PWA first**. Layout changes must survive real phone viewports.
 
 ## Viewports
 
 | Device | Width | Height | Use |
 |--------|-------|--------|-----|
-| iPhone SE | 375 | 667 | Minimum |
-| iPhone 13-15 | 390 | 844 | Default phone / glance |
-| Laptop editor | 1280 | 800 | Inline expand + chips |
+| iPhone SE | 375 | 667 | Minimum supported width |
+| iPhone 13-15 | 390 | 844 | Default phone band |
+| iPad portrait (tablet band) | 768 | 1024 | Manual / MCP spot-check |
+| Desktop | 1280 | 900 | Web desktop |
 
-## Routes
+## Routes to test (priority)
 
-1. `/` - dossier with demo trip; expand a route transport
-2. `/glance/` - hero time + address above the fold
+1. `/` - home, primary CTA
+2. `/builder` - name input, pick exercise FAB
+3. `/live` - **Active Workout** - weight×reps inputs, finish button
+4. `/catalog/*` - scroll, exercise cards
+5. `/auth` - profile, keyboard on inputs
+
+For RN: Expo Go / simulator on Home → plan → live → finish.
 
 ## Algorithm
 
-1. `npm run dev` (or serve `out`).
-2. For 375 and 390 on `/glance/`: screenshot; confirm next leg time and destination address visible without scroll.
-3. For 1280 on `/`: load demo, open Маршрут transport, change time, Готово - row still expanded / in view.
-4. At 390 on `/`: confirm `.edit-only` hidden (`mode-view`).
-5. Chip jump: sticky chips must not cover section title or focus ring.
+### With browser MCP (preferred)
+
+1. Ensure dev server: `npm run dev` (background).
+2. For each viewport (375, 390, **768**, **1280**):
+   - Navigate to route under test.
+   - Resize viewport to width×height.
+   - Snapshot + screenshot.
+   - Check:
+     - Primary action visible without horizontal scroll.
+     - Bottom bar / FAB not covering inputs or primary CTA.
+     - Tap targets ≥ 44px effective (visual estimate from snapshot).
+3. On `/live`, focus weight/reps input - verify finish/complete control still reachable.
+
+## Fail criteria
+
+- Primary CTA clipped or behind fixed chrome.
+- Two competing primary buttons in same viewport (violates mvp.mdc: one primary CTA).
+- Horizontal overflow on 375px.
+- Live logging controls unreachable after input focus.
 
 ## Report
 
 ```markdown
 ## Responsive QA
 
-| Route | 375 | 390 | 1280 | Issues |
-|-------|-----|-----|------|--------|
-| /glance | | | - | |
-| / | | | | |
+| Route | 375px | 390px | Issues |
+|-------|-------|-------|--------|
+| /live | OK/FAIL | OK/FAIL | … |
+
+Screenshots: <paths if saved>
 ```
+
+Fix before marking UI task complete. Invoke `/verifier` after fixes.

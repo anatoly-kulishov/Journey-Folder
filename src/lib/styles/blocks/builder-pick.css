@@ -1,0 +1,358 @@
+/* --- Builder quick-pick (/builder/equipment) ---
+ * Three steps: kit -> muscles -> a short list of exercises. The list reuses the
+ * normal exercise card, so adding to the draft behaves exactly like the catalog. */
+
+.builder-pick {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding-bottom: calc(env(safe-area-inset-bottom) + 88px);
+}
+
+.builder-pick__lead {
+	margin: 0;
+	max-width: 62ch;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	color: var(--color-muted);
+}
+
+.builder-pick__progress {
+	overflow: hidden;
+	height: 4px;
+	border-radius: 999px;
+	background: var(--color-surface-muted);
+}
+
+.builder-pick__progress-fill {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--color-accent-text);
+	transition: width 0.2s ease;
+}
+
+.builder-pick__steps {
+	display: flex;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.builder-pick__step {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	font-size: 0.75rem;
+	line-height: 1.2;
+	color: var(--color-muted-soft);
+}
+
+.builder-pick__step.is-current,
+.builder-pick__step.is-done {
+	color: var(--color-ink);
+}
+
+.builder-pick__step-index {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 22px;
+	height: 22px;
+	border-radius: 999px;
+	border: 1px solid var(--color-border);
+	font-size: 0.6875rem;
+	font-weight: 600;
+}
+
+.builder-pick__step.is-current .builder-pick__step-index {
+	border-color: var(--color-accent-text);
+	color: var(--color-accent-text);
+}
+
+.builder-pick__step.is-done .builder-pick__step-index {
+	border-color: var(--color-accent-text);
+	background: var(--color-accent-text);
+	color: var(--color-accent-ink);
+}
+
+.builder-pick__section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.builder-pick__title {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 650;
+	line-height: 1.3;
+}
+
+.builder-pick__hint,
+/* Filter recap: a row of tappable chips that jump back to the matching step. */
+.builder-pick__summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+}
+
+/* Filter recap: quiet chips read as "current kit", not as body copy. */
+.builder-pick__pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	max-width: 100%;
+	padding: 0.15rem 0.55rem;
+	border: 1px solid var(--color-border);
+	border-radius: 999px;
+	background: var(--color-surface);
+	font-family: inherit;
+	font-size: 0.75rem;
+	line-height: 1.4;
+	color: var(--color-muted);
+	text-align: left;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+	appearance: none;
+	-webkit-appearance: none;
+	transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.builder-pick__pill:hover {
+		border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
+		background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+		color: var(--color-ink);
+	}
+}
+
+.builder-pick__pill:focus-visible {
+	border-color: var(--color-accent-text);
+	color: var(--color-ink);
+}
+
+.builder-pick__pill-icon {
+	flex-shrink: 0;
+	color: var(--color-muted-soft);
+}
+
+.builder-pick__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.builder-pick__chip-count {
+	margin-left: 4px;
+	font-size: 0.6875rem;
+	color: var(--color-muted-soft);
+}
+
+/* The shared .is-active hook paints the chip; the picker only quiets its count. */
+.builder-pick__chips button.is-active .builder-pick__chip-count {
+	color: inherit;
+	opacity: 0.72;
+}
+
+.builder-pick__more {
+	align-self: flex-start;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--color-accent-text);
+	cursor: pointer;
+}
+
+.builder-pick__zones {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.builder-pick__zone {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 48px;
+	padding: 10px 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-panel);
+	background: var(--color-surface);
+	font-size: 0.875rem;
+	font-weight: 550;
+	color: var(--color-ink);
+	text-align: left;
+	cursor: pointer;
+	transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.builder-pick__zone:hover,
+.builder-pick__zone:focus-visible {
+	border-color: var(--color-accent-text);
+}
+
+.builder-pick__zone.is-active {
+	border-color: var(--color-accent-text);
+	background: var(--color-accent-soft);
+}
+
+.builder-pick__zone-count {
+	flex-shrink: 0;
+	font-size: 0.75rem;
+	color: var(--color-muted-soft);
+}
+
+.builder-pick__list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/*
+ * Step 3 reuses the shared exercise card list (.exercise-list--cards), then
+ * tightens it for a picker: no 128px legacy min height, a shorter row, a
+ * visible plus ring and a selected row that reads as selected.
+ */
+.builder-pick__list .exercise-card--list {
+	min-height: 0;
+	padding: 0.6rem 0.7rem;
+	border-radius: var(--radius-panel);
+	transition:
+		border-color 160ms ease,
+		background 160ms ease;
+}
+
+.builder-pick__list li:has(.exercise-card-add.is-in-draft) .exercise-card--list {
+	border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+	background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+}
+
+.builder-pick__list .exercise-card--list .exercise-card-list-title {
+	font-size: 0.9375rem;
+}
+
+/* Add: a real control, not a ghost ring. Idle = soft accent, in draft = fill. */
+.builder-pick__list.exercise-list--cards
+	.exercise-card--list
+	.exercise-card-add--inline:not(.is-in-draft)::before {
+	border-color: color-mix(in srgb, var(--color-accent) 46%, var(--color-border));
+	background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+	box-shadow: 0 1px 2px color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.builder-pick__list.exercise-list--cards
+	.exercise-card--list
+	.exercise-card-add--inline:not(.is-in-draft) {
+	color: var(--color-accent-text) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.builder-pick__list.exercise-list--cards
+		.exercise-card--list
+		.exercise-card-add--inline:not(.is-in-draft):hover::before {
+		border-color: var(--color-accent-text);
+		background: color-mix(in srgb, var(--color-accent) 17%, var(--color-surface));
+	}
+}
+
+.builder-pick__list.exercise-list--cards
+	.exercise-card--list
+	.exercise-card-add--inline
+	.exercise-card-add-icon {
+	width: 1.125rem;
+	height: 1.125rem;
+}
+
+/* Count + reset share one quiet line under the recap chips. */
+.builder-pick__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px 10px;
+}
+
+.builder-pick__reset {
+	flex-shrink: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--color-accent-text);
+	cursor: pointer;
+}
+
+.builder-pick__reset:hover,
+.builder-pick__reset:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.builder-pick__nav {
+	position: fixed;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 20;
+	display: flex;
+	gap: 8px;
+	padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+	background: var(--color-surface);
+	border-top: 1px solid var(--color-border);
+}
+
+/* Two block buttons share the row instead of stacking off-screen. */
+.builder-pick__nav button {
+	flex: 1 1 0;
+	width: auto;
+	min-width: 0;
+}
+
+@media (min-width: 1024px) {
+	.builder-pick {
+		padding-bottom: 0;
+	}
+
+	.builder-pick__zones {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	/* Wide screens: two compact columns beat one very long row of empty space. */
+	.builder-pick__list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: stretch;
+	}
+
+	/* Wide screens: the reset link belongs next to the count, not at the far edge. */
+	.builder-pick__meta {
+		justify-content: flex-start;
+		gap: 14px;
+	}
+
+	.builder-pick__nav {
+		position: static;
+		justify-content: flex-end;
+		padding: 0;
+		border-top: 0;
+		background: none;
+	}
+
+	/* Desktop: two full-width buttons would shout; keep them thumb-sized. */
+	.builder-pick__nav button {
+		flex: 0 0 auto;
+		min-width: 11rem;
+	}
+}
