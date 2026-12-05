@@ -1,0 +1,17 @@
+# Journey Folder
+
+**MANTRA:** Comfort of the folder loop above feature count.
+Master: open → find row → expand in place → Готово → stay there.
+Partner: open snapshot → time + address on first screen.
+
+UI craft: `.cursor/product/ui-craft.md`. Stack: `tasks/stack.md`.
+Viewport QA: `.cursor/skills/responsive-testing/SKILL.md`.
+
+## Rules
+
+1. Touch targets ≥ 44×44. Status in words, not color alone.
+2. Persist on Готово via TripStore; never from a reducer. Show «Не сохранено» honestly.
+3. Phone view (`mode-view`): hide `.edit-only`.
+4. No purple/glow/dashboard chrome. Folder palette only.
+5. Domain (`src/domain`) stays free of React/DOM.
+6. User-facing copy: hyphen `-`, never em/en dash.

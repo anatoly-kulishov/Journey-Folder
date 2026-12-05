@@ -1,0 +1,9 @@
+{
+  "name": "Journey Folder",
+  "short_name": "Journey Folder",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EBEFEC",
+  "theme_color": "#285A46",
+  "lang": "ru"
+}
