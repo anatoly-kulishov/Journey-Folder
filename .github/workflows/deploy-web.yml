@@ -1,7 +1,7 @@
 # Deploy SvelteKit web/PWA to the RF VPS after merge to main.
 # Secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_PATH,
 #   PUBLIC_SITE_URL, PUBLIC_SUPABASE_*, PUBLIC_PRIVACY_*
-# Runtime secrets (Supabase service role, YooKassa, GigaChat) stay in /opt/repdraft/.env on the VPS.
+# Runtime secrets stay in the VPS app `.env` (path from VPS_PATH), not in CI.
 
 name: Deploy web (RF VPS)
 
@@ -110,17 +110,23 @@ jobs:
       # In-VPS app probe in "Restart stack" is the hard gate; this is best-effort.
       - name: Smoke check from runner
         continue-on-error: true
+        env:
+          PUBLIC_SITE_URL: ${{ secrets.PUBLIC_SITE_URL }}
         run: |
+          if [ -z "$PUBLIC_SITE_URL" ]; then
+            echo "PUBLIC_SITE_URL secret missing; skip public smoke."
+            exit 0
+          fi
           ok=0
           for i in 1 2 3 4 5; do
-            if curl -4 -fsS --max-time 25 -o /tmp/rd-home.html https://www.repdraft.ru/; then
+            if curl -4 -fsS --max-time 25 -o /tmp/jf-home.html "$PUBLIC_SITE_URL/"; then
               ok=1
               break
             fi
             sleep 4
           done
           if [ "$ok" != 1 ]; then
-            echo "Public smoke timed out from runner (common outside RF). VPS-local check already passed."
+            echo "Public smoke timed out from runner. VPS-local check already passed."
             exit 1
           fi
-          grep -qi 'repdraft' /tmp/rd-home.html
+          grep -qi 'journey folder\|досье\|обзор' /tmp/jf-home.html

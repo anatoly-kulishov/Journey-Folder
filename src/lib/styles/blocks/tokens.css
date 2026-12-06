@@ -141,7 +141,7 @@
 	--app-bg-wash: var(--color-bg);
 	--app-bg-image: none;
 	--surface-sheen: none;
-	/* Liquid glass — Repdraft recipe, folder light defaults on :root. */
+	/* Liquid glass - folder light defaults on :root. */
 	--glass-blur: 26px;
 	--glass-saturate: 180%;
 	--glass-bg: color-mix(in srgb, var(--color-surface) 58%, transparent);
@@ -391,7 +391,7 @@ html[data-theme='light'] {
 	--app-bg-glow: transparent;
 	--app-bg-wash: var(--color-bg);
 	--surface-sheen: none;
-	/* Glass chrome - same recipe as Repdraft, folder greens. */
+	/* Glass chrome - folder greens. */
 	--glass-blur: 26px;
 	--glass-saturate: 180%;
 	--glass-bg: color-mix(in srgb, var(--color-surface) 58%, transparent);

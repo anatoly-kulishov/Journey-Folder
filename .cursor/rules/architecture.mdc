@@ -1,52 +1,43 @@
 ---
-description: Repdraft architecture layers and where new code belongs
+description: Journey Folder architecture layers and where new code belongs
 alwaysApply: true
 ---
 
-# Архитектура Repdraft
+# Архитектура Journey Folder
 
 SvelteKit + TypeScript + Tailwind. Слои тонкие и явные - без лишних абстракций.
 
 ## Карта `src/`
 
 | Путь | Ответственность |
-|------|-----------------|
-| `routes/` | Страницы, layout, `layout.css` (дизайн-токены) |
-| `lib/components/` | UI-компоненты без прямого доступа к Storage/Supabase (кроме явных panel-виджетов) |
-| `lib/domain/` | Чистые типы и функции (workout, records, filters). Без DOM, без fetch |
-| `lib/stores/` | Состояние приложения (draft, plans, auth, locale, toasts) |
-| `lib/storage/` | Репозитории: localStorage / Supabase. Единственное место CRUD данных пользователя |
-| `lib/data/` | Чтение статических каталогов (`static/data`) |
-| `lib/media/` | Клиентская обработка медиа (GIF encode, workers) |
-| `lib/i18n/` | Строки UI (`messages.ts`), хелперы локали - один файл для web + RN |
-| `lib/design/` | Shared tokens (цвета, spacing, radius); CSS через `npm run build:tokens` |
-| `lib/supabase/` | Создание клиента. Только `PUBLIC_*` из env |
+|---|-----|
+| `routes/` | Страницы, layout, `layout.css` |
+| `lib/components/` | UI без прямого Storage (кроме явных panel-виджетов) |
+| `lib/domain/trip/` | Чистые типы и функции TripFile. Без DOM, без fetch |
+| `lib/stores/` | Состояние (`tripFile`, locale, toasts) |
+| `lib/storage/trip/` | Local TripFile CRUD |
+| `lib/i18n/` | Строки UI |
+| `lib/design/` | Tokens; CSS через `npm run build:tokens` |
+| `lib/supabase/` | Клиент на потом (Profile). Только `PUBLIC_*` |
 
 ## Зависимости (направление)
 
 ```text
 routes / components
-    → stores / i18n / domain
-        → storage / data / media
-            → supabase client / browser APIs
+ → stores / i18n / domain
+ → storage
+ → browser APIs / supabase (later)
 ```
 
 - `domain` **не** импортирует `stores`, `components`, `$app`.
 - `storage` не импортирует UI.
-- Новая фича: сначала тип/логика в `domain`, потом store/repo, потом UI **на web и RN**, если не native-only (см. `dual-client-parity.mdc`).
-
-## Данные
-
-- Планы/рекорды: интерфейсы в `domain/repository.ts`, реализации `local*` / `supabase*`, выбор через `storage/dataAccess.ts`.
-- Клипы техники: `techniqueClipsRepository.ts`; SQL-миграции **только локально** (не в публичном git).
-- Секреты и ключи - только `.env` / env на RF VPS. Никаких URL/JWT в исходниках.
+- Новая фича: сначала тип/логика в `domain/trip`, потом store, потом UI.
 
 ## UI
 
-- Токены и примитивы: `routes/layout.css` (`.panel`, `.btn-*`, `.page-title`, `.pb-mobile-actions`).
+- Токены: `src/lib/design/tokens.ts` → `build:tokens`.
 - Mobile / PWA first: tabbar, safe-area, одна primary CTA на секцию.
-- i18n: все пользовательские строки через `translate()`; язык переключается в `/auth`.
-- Не плодить параллельные стили «в обход» токенов без причины.
+- i18n: пользовательские строки через `translate()` когда трогаете copy.
 
 ## Релизы
 

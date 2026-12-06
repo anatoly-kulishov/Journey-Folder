@@ -1,5 +1,5 @@
 ---
-description: TypeScript and Svelte coding conventions for Repdraft
+description: TypeScript and Svelte coding conventions for Journey Folder
 globs: src/**/*.{ts,svelte}
 alwaysApply: false
 ---

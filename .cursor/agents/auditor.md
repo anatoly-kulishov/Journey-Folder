@@ -9,7 +9,7 @@ readonly: true
 is_background: true
 ---
 
-# Auditor — Security & performance (Repdraft)
+# Auditor - Security & performance (Journey Folder)
 
 Background reviewer before release/PR. You **flag** issues; you do not rewrite the codebase unless explicitly asked.
 

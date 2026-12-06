@@ -2,7 +2,7 @@
 
 **All agent / Cursor context lives in [`.cursor/`](.cursor/).** Start at [`.cursor/INDEX.md`](.cursor/INDEX.md).
 
-Forked UI shell from Repdraft; product is a trip dossier. Previous Next MVP: branch `archive/next-mvp`. Strip plan: [`tasks/fork-from-repdraft.md`](tasks/fork-from-repdraft.md).
+Product is a trip dossier. Previous Next MVP: branch `archive/next-mvp`. Strip notes: [`tasks/shell-cut.md`](tasks/shell-cut.md).
 
 ## North star
 
@@ -17,10 +17,10 @@ SvelteKit web/PWA. Domain: `src/lib/domain/trip`. Storage: local TripFile (Supab
 
 ```bash
 npm install
-cp .env.example .env   # when needed
-npm run dev            # http://localhost:5173
-npm run check          # svelte-check
-npm run build:tokens   # after editing src/lib/design/tokens.ts
+cp .env.example .env # when needed
+npm run dev # http://localhost:5173
+npm run check # svelte-check
+npm run build:tokens # after editing src/lib/design/tokens.ts
 npm run build
 npm run preview
 npm run bump:version -- 0.0.2

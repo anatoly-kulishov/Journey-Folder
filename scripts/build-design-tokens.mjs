@@ -11,7 +11,7 @@ import path from 'node:path';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const tokensPath = path.join(root, 'src/lib/design/tokens.ts');
 const outPath =
-	process.env.REPDRAFT_TOKENS_OUT ||
+	process.env.JF_TOKENS_OUT ||
 	path.join(root, 'src/lib/styles/blocks/tokens.core.generated.css');
 
 const source = readFileSync(tokensPath, 'utf8');

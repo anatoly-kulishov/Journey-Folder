@@ -1,6 +1,6 @@
 # Journey Folder
 
-Base UI/shell forked from Repdraft; product is a trip dossier, not a gym log.
+Product is a trip dossier, not a gym log.
 
 **MANTRA:** Comfort of the folder loop above feature count.
 Master: open → find row → expand → save. Partner: glance/snapshot → time + address.
@@ -8,4 +8,4 @@ Master: open → find row → expand → save. Partner: glance/snapshot → time
 Palette: brand #285A46, bg #EBEFEC, ink #182620, muted #52635A.
 Routes: / (Досье), /glance (Обзор), /profile. Shell: mobile tabbar + desktop sidebar. Domain: $lib/domain/trip. Archive Next MVP: branch archive/next-mvp.
 
-See tasks/fork-from-repdraft.md.
+See tasks/shell-cut.md.

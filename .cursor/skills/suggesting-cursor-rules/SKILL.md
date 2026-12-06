@@ -51,14 +51,13 @@ alwaysApply: false
 
 5. **Propose to user** — show diff preview; create file only if user confirms OR they said "add a rule".
 
-## Repdraft rule buckets (file name hints)
+## Journey Folder rule buckets (file name hints)
 
 | Pattern | Suggested file |
 |---------|----------------|
 | Svelte 5 / TS | `svelte-ts.mdc` (extend existing) |
 | domain purity | `architecture.mdc` (extend existing) |
-| Sacred loop / UI | `mvp.mdc` |
-| Supabase auth | `supabase-auth.mdc` (extend existing) |
+| Folder loop / UI | `mvp.mdc` |
 | Release/git | `release-branches.mdc` |
 
 ## Also persist decisions
