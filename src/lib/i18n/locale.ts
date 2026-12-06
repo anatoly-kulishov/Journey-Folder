@@ -1,6 +1,6 @@
 export type AppLocale = 'ru' | 'en';
 
-export const LOCALE_STORAGE_KEY = 'repdraft.locale';
+export const LOCALE_STORAGE_KEY = 'journey-folder.locale';
 
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 

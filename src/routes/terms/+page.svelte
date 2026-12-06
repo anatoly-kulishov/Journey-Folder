@@ -1,60 +1,80 @@
 <script lang="ts">
-	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
-	import WhatsNewSheet from '$lib/components/WhatsNewSheet.svelte';
-	import { privacyPolicyVars } from '$lib/legal/privacyOperator';
-	import { translate } from '$lib/i18n/messages';
-	import SeoHead from '$lib/seo/SeoHead.svelte';
-	import { resolvedLocale } from '$lib/stores/locale';
-
-	let lang = $derived($resolvedLocale);
-	let title = $derived(translate(lang, 'terms.title'));
-	let policyVars = $derived(privacyPolicyVars());
-
-	const sections = [
-		['terms.s0Title', 'terms.s0Body'],
-		['terms.s1Title', 'terms.s1Body'],
-		['terms.s2Title', 'terms.s2Body'],
-		['terms.s3Title', 'terms.s3Body'],
-		['terms.s4Title', 'terms.s4Body'],
-		['terms.s5Title', 'terms.s5Body'],
-		['terms.s6Title', 'terms.s6Body'],
-		['terms.s7Title', 'terms.s7Body'],
-		['terms.s8Title', 'terms.s8Body'],
-		['terms.s9Title', 'terms.s9Body'],
-		['terms.s10Title', 'terms.s10Body']
-	] as const;
+	import AppPanel from '$lib/components/AppPanel.svelte';
 </script>
 
-<SeoHead titleKey="terms.title" descriptionKey="seo.termsDescription" path="/terms" />
+<svelte:head>
+	<title>Условия · Journey Folder</title>
+	<meta name="description" content="Условия использования Journey Folder" />
+</svelte:head>
 
-<div class="content-page content-page--narrow privacy-page">
-	<ScreenHeader {title} backHref="/" />
+<header class="page-head">
+	<a class="back" href="/">← Досье</a>
+	<h1>Условия использования</h1>
+	<p class="muted">Обновлено 5 декабря 2026</p>
+</header>
 
-	<p class="privacy-page__lead">{translate(lang, 'terms.lead')}</p>
-	<p class="privacy-page__updated">{translate(lang, 'terms.updated')}</p>
-
-	<div class="privacy-page__body panel">
-		{#each sections as [headingKey, bodyKey] (headingKey)}
-			<section class="privacy-page__section">
-				<h2 class="section-title">{translate(lang, headingKey)}</h2>
-				<p>{translate(lang, bodyKey, policyVars)}</p>
-			</section>
-		{/each}
-
-		<section class="privacy-page__section">
-			<h2 class="section-title">{translate(lang, 'terms.privacyTitle')}</h2>
-			<p>
-				{translate(lang, 'terms.privacyBody')}
-				<a class="privacy-page__media-link" href="/privacy">{translate(lang, 'privacy.link')}</a>.
-			</p>
-		</section>
-
-		<p class="privacy-page__media-links">
-			<a class="privacy-page__media-link" href="/legal/requisites">
-				{translate(lang, 'legal.requisitesTitle')}
-			</a>
+<AppPanel>
+	<section class="sec">
+		<h2>Назначение</h2>
+		<p>
+			Journey Folder помогает вести личное досье поездки и делиться снимком с партнёром.
+			Это не бронирование, не страхование и не юридическая консультация.
 		</p>
-	</div>
+	</section>
+	<section class="sec">
+		<h2>Ответственность</h2>
+		<p>
+			Вы сами проверяете даты, адреса и билеты. Приложение показывает то, что вы в него
+			записали. Ошибки ввода или устаревшие данные - ваша зона ответственности.
+		</p>
+	</section>
+	<section class="sec">
+		<h2>Данные</h2>
+		<p>
+			Хранение на устройстве и экспорт описаны в
+			<a href="/privacy">политике конфиденциальности</a>.
+		</p>
+	</section>
+</AppPanel>
 
-	<WhatsNewSheet class="privacy-page__version" />
-</div>
+<style>
+	.page-head {
+		margin-bottom: 1rem;
+	}
+	.back {
+		display: inline-block;
+		margin-bottom: 0.5rem;
+		color: var(--color-muted, #52635a);
+		text-decoration: none;
+		font-weight: 650;
+		font-size: 0.875rem;
+	}
+	h1 {
+		margin: 0;
+		font-size: 1.375rem;
+		letter-spacing: -0.02em;
+	}
+	.muted {
+		margin: 0.35rem 0 0;
+		color: var(--color-muted, #52635a);
+		font-size: 0.875rem;
+	}
+	.sec + .sec {
+		margin-top: 1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--color-border, #c5d0c8);
+	}
+	h2 {
+		margin: 0 0 0.35rem;
+		font-size: 1rem;
+	}
+	p {
+		margin: 0;
+		line-height: 1.45;
+		color: var(--color-text, #182620);
+	}
+	a {
+		color: var(--color-accent, #285a46);
+		font-weight: 650;
+	}
+</style>

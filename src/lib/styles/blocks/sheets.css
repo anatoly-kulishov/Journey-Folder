@@ -1,0 +1,347 @@
+.bottom-sheet__card {
+	width: min(100%, 24rem);
+	padding: 1.1rem 1.05rem 1.15rem;
+	box-shadow: var(--shadow-overlay);
+	/* Translate only: scale would shrink CTAs below the 48px touch floor mid-enter.
+	   `backwards`, not `both`: a filled animation keeps `transform` (and a
+	   composited layer) on the card forever, and an inner scroller under a
+	   transformed/backdrop-filtered layer is exactly what iOS refuses to pan. */
+	animation: kineticsSnackbarIn 0.35s var(--ease-toast) backwards;
+}
+
+[data-slot='sheet-overlay'] {
+	background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+	backdrop-filter: blur(2px);
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet {
+	inset: 0;
+	top: 0;
+	bottom: 0;
+	height: 100%;
+	max-height: none;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-end;
+	padding: 0;
+	border: none;
+	border-top: none;
+	background: transparent;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+	box-shadow: none;
+	pointer-events: auto;
+}
+
+.bottom-sheet__host {
+	position: relative;
+	display: flex;
+	flex: 1 1 auto;
+	align-items: flex-end;
+	justify-content: center;
+	width: 100%;
+	min-height: 100%;
+	padding: 1rem;
+	padding-bottom: calc(var(--mobile-chrome-bottom, 0px) + 1rem);
+	/* Keep sheet gestures from chaining into the page behind (iOS especially).
+	   No `touch-action` here on purpose: Safari resolves it across the whole
+	   ancestor chain, and any value other than `auto` on the sheet chrome froze
+	   pans inside the card («scrolls only after you tap something in the
+	   sheet»). Chaining is stopped by overscroll-behavior + the page lock. */
+	overscroll-behavior: none;
+}
+
+.bottom-sheet__backdrop {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: default;
+	appearance: none;
+	-webkit-appearance: none;
+	touch-action: none;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet .bottom-sheet__card {
+	background-color: var(--glass-bg-strong);
+	background-image: var(--glass-sheen);
+	position: relative;
+	z-index: 1;
+	pointer-events: auto;
+	padding: 1.1rem 1.05rem 1.15rem;
+	border: 1px solid var(--glass-border);
+	border-radius: var(--radius-panel);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	box-shadow: var(--glass-shadow), var(--glass-inset);
+	overflow: hidden;
+	min-width: 0;
+	overscroll-behavior: contain;
+	/* No `touch-action` here: any value but `auto` on the sheet chrome made
+	   Safari resolve the gesture against the card instead of the list inside it. */
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--raised .bottom-sheet__host {
+	align-items: center;
+	padding-top: max(1rem, var(--safe-top));
+	/* Lifts the card above the on-screen keyboard (iOS keeps the layout viewport). */
+	padding-bottom: calc(
+		max(var(--mobile-chrome-bottom, 0px), var(--vv-keyboard-inset, 0px)) + 1rem
+	);
+}
+
+/* Raised sheets hold forms. Cap the card; body scrolls; actions stay pinned. */
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--raised .bottom-sheet__card {
+	display: flex;
+	flex-direction: column;
+	max-height: 100%;
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--raised .bottom-sheet__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--raised .bottom-sheet__actions {
+	flex: 0 0 auto;
+	margin-top: 0.75rem;
+	padding-top: 0.15rem;
+	background: color-mix(in srgb, var(--glass-bg-strong) 92%, transparent);
+}
+
+/* Opt-in flush sheet: the card itself is the bottom edge (no floating gap),
+   so the home-indicator inset moves inside the card. */
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--flush .bottom-sheet__host {
+	align-items: flex-end;
+	padding: 0;
+	/* Lifts the card above the on-screen keyboard (iOS keeps the layout viewport). */
+	padding-bottom: var(--vv-keyboard-inset, 0px);
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--flush .bottom-sheet__card {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 100%;
+	/* --app-vh is the stable layout height from app.html; 100% here is content-sized. */
+	max-height: calc(var(--app-vh, 100dvh) - var(--vv-keyboard-inset, 0px) - 1.5rem);
+	overflow: hidden;
+	overscroll-behavior: contain;
+	padding-bottom: calc(var(--safe-bottom, 0px) + 1.5rem);
+	border-right: none;
+	border-bottom: none;
+	border-left: none;
+	border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--flush .bottom-sheet__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--flush .bottom-sheet__actions {
+	flex: 0 0 auto;
+	margin-top: 0.75rem;
+}
+
+.bottom-sheet__body {
+	min-width: 0;
+}
+
+/*
+ * Technique-style chrome: sticky title full-bleed to the card edge.
+ * Must beat `[data-slot=sheet-content]… .bottom-sheet__card { padding: … }`.
+ */
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
+	.bottom-sheet__card:has(.bottom-sheet__sticky-head) {
+	padding: 0;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
+	.bottom-sheet__card:has(.bottom-sheet__sticky-head)
+	.bottom-sheet__body {
+	padding-inline: 1.05rem;
+	padding-bottom: 0;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
+	.bottom-sheet__card:has(.bottom-sheet__sticky-head)
+	.bottom-sheet__actions {
+	margin-top: 0;
+	/* Full-bleed footer bar; keep inset around the CTA including bottom. */
+	padding: 0.65rem 1.05rem 0.85rem;
+	border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+	border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+	background: var(--glass-bg-strong);
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--raised
+	.bottom-sheet__card:has(.bottom-sheet__sticky-head)
+	.bottom-sheet__actions {
+	margin-top: 0;
+	padding-top: 0.65rem;
+}
+
+/* Title (+ optional hint) stay visible while media/steps scroll. */
+.bottom-sheet__sticky-head {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	margin: 0 -1.05rem 0.45rem;
+	padding: 0.85rem 1.05rem 0.5rem;
+	background-color: var(--glass-bg-strong);
+	background-image: var(--glass-sheen);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+}
+
+/* Close sits in the sticky chrome; keep title clear of the 48px hit target. */
+.bottom-sheet__sticky-head .bottom-sheet__head {
+	/* Let close position against sticky-head, not the title block. */
+	position: static;
+	padding-right: calc(var(--control-min-width) + 0.15rem);
+}
+
+/* Vertically center the 48px hit target in the sticky chrome. */
+.bottom-sheet__sticky-head .bottom-sheet__close {
+	top: 50%;
+	right: 1.05rem;
+	transform: translateY(-50%);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	.bottom-sheet__sticky-head {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background-color: var(--color-surface);
+		background-image: none;
+	}
+}
+
+/* Solid sheet plate for reduced transparency / higher contrast. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	[data-slot='sheet-content'][data-side='bottom'].bottom-sheet .bottom-sheet__card {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background-color: var(--color-surface);
+		background-image: none;
+	}
+}
+
+/* Apple: never stack a light translucent surface on another - inside a sheet
+   the nested panels go solid so text keeps its contrast. */
+.bottom-sheet__card .panel {
+	background-color: var(--color-surface);
+	background-image: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	border-color: var(--color-border);
+	box-shadow: none;
+}
+
+.bottom-sheet__title {
+	margin: 0;
+	min-width: 0;
+	max-width: 100%;
+	font-size: 1.125rem;
+	font-weight: 650;
+	line-height: 1.3;
+	color: var(--color-ink);
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+.bottom-sheet__head {
+	position: relative;
+	padding-right: calc(var(--control-min-width) + 0.15rem);
+}
+
+.bottom-sheet__close {
+	position: absolute;
+	top: 0.5rem;
+	right: 0.5rem;
+	z-index: 2;
+	margin: 0;
+}
+
+.bottom-sheet__head .bottom-sheet__title {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.btn-icon-close {
+	box-sizing: border-box;
+	display: inline-grid;
+	place-items: center;
+	flex-shrink: 0;
+	min-width: var(--control-min-width);
+	min-height: var(--control-height);
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-control);
+	background: transparent;
+	color: var(--color-muted);
+	/* Kill text-sm / inline-svg baseline so the glyph sits in the 48px box. */
+	font-size: 0;
+	line-height: 0;
+	cursor: pointer;
+}
+
+.btn-icon-close svg {
+	display: block;
+	margin: 0;
+}
+
+.btn-icon-close:hover:not(:disabled) {
+	color: var(--color-ink);
+	background: color-mix(in srgb, var(--color-surface-muted) 85%, transparent);
+}
+
+.btn-icon-close:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.bottom-sheet__hint {
+	margin: 0.2rem 0 0;
+	min-width: 0;
+	max-width: 100%;
+	font-size: 0.875rem;
+	line-height: 1.4;
+	color: var(--color-muted);
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+/* iOS Safari zooms focused inputs under 16px and often leaves the page zoomed after dismiss. */
+.bottom-sheet input[data-slot='input']:not([type='file']),
+.bottom-sheet textarea {
+	font-size: max(16px, 1em);
+}
+
+
+.bottom-sheet__actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.5rem;
+	margin-top: 1rem;
+}
+
+.bottom-sheet__actions:has(> :only-child) {
+	grid-template-columns: 1fr;
+}

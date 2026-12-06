@@ -1,57 +1,77 @@
 <script lang="ts">
 	import AppButton from '$lib/components/AppButton.svelte';
 	import BottomSheet from '$lib/components/BottomSheet.svelte';
-	import Spinner from '$lib/components/Spinner.svelte';
-	import { translate } from '$lib/i18n/messages';
-	import { resolvedLocale } from '$lib/stores/locale';
-
-	type Props = {
-		open: boolean;
-		titleId: string;
-		title: string;
-		hint?: string;
-		confirmLabel: string;
-		cancelLabel?: string;
-		variant?: 'primary' | 'danger';
-		busy?: boolean;
-		onConfirm: () => void;
-		onDismiss: () => void;
-	};
 
 	let {
-		open,
-		titleId,
+		open = $bindable(false),
 		title,
-		hint,
-		confirmLabel,
-		cancelLabel,
-		variant = 'danger',
+		body,
+		confirmLabel = 'Подтвердить',
+		cancelLabel = 'Отмена',
+		danger = false,
 		busy = false,
 		onConfirm,
-		onDismiss
-	}: Props = $props();
+		onCancel
+	}: {
+		open?: boolean;
+		title: string;
+		body?: string;
+		confirmLabel?: string;
+		cancelLabel?: string;
+		danger?: boolean;
+		busy?: boolean;
+		onConfirm?: () => void | Promise<void>;
+		onCancel?: () => void;
+	} = $props();
 
-	let lang = $derived($resolvedLocale);
+	async function confirm() {
+		if (busy) return;
+		await onConfirm?.();
+	}
+
+	function cancel() {
+		if (busy) return;
+		open = false;
+		onCancel?.();
+	}
 </script>
 
-<BottomSheet {open} {titleId} {onDismiss} dismissible={!busy}>
-	<p id={titleId} class="bottom-sheet__title">{title}</p>
-	{#if hint}
-		<p class="bottom-sheet__hint">{hint}</p>
-	{/if}
+<BottomSheet bind:open label={title} dismissible={!busy} onDismiss={onCancel}>
+	<div class="confirm">
+		<h2 class="confirm__title">{title}</h2>
+		{#if body}
+			<p class="confirm__body">{body}</p>
+		{/if}
+	</div>
 	{#snippet actions()}
-		<AppButton variant="secondary" onclick={onDismiss} disabled={busy}>
-			{cancelLabel ?? translate(lang, 'common.cancel')}
-		</AppButton>
-		<AppButton {variant} onclick={onConfirm} disabled={busy} aria-busy={busy || undefined}>
-			{#if busy}
-				<span class="inline-flex items-center gap-2">
-					<Spinner size="sm" block={false} />
-					{confirmLabel}
-				</span>
-			{:else}
+		<div class="confirm__actions">
+			<AppButton variant="secondary" disabled={busy} onclick={cancel}>{cancelLabel}</AppButton>
+			<AppButton variant={danger ? 'danger' : 'primary'} disabled={busy} onclick={confirm}>
 				{confirmLabel}
-			{/if}
-		</AppButton>
+			</AppButton>
+		</div>
 	{/snippet}
 </BottomSheet>
+
+<style>
+	.confirm {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.confirm__title {
+		margin: 0;
+		font-size: 1.125rem;
+		font-weight: 750;
+		letter-spacing: -0.02em;
+	}
+	.confirm__body {
+		margin: 0;
+		color: var(--color-muted, #52635a);
+		line-height: 1.45;
+	}
+	.confirm__actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem;
+	}
+</style>

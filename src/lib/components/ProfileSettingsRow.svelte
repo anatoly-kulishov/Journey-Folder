@@ -1,10 +1,9 @@
 <script lang="ts">
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
 	import { ICON_PRIMARY, ICON_SMALL } from '$lib/components/icons/sizes';
-	import Spinner from '$lib/components/Spinner.svelte';
 	import type { IconComponentProps, IconWeight } from 'phosphor-svelte';
 	import { CaretRight as ChevronRight } from 'phosphor-svelte';
-	import type { Component } from 'svelte';
+	import type { Component, Snippet } from 'svelte';
 
 	type Props = {
 		icon?: Component<IconComponentProps>;
@@ -16,16 +15,12 @@
 		ariaLabel?: string;
 		href?: string;
 		onclick?: () => void;
-		/** Show trailing chevron on navigable / cycle rows. */
 		chevron?: boolean;
-		/** Small accent dot before the chevron (e.g. new coach hints). */
 		badge?: boolean;
-		/** Destructive action: red label. */
 		danger?: boolean;
-		/** Show inline spinner in the icon slot; keeps the label readable. */
 		busy?: boolean;
 		disabled?: boolean;
-		children?: import('svelte').Snippet;
+		children?: Snippet;
 	};
 
 	let {
@@ -47,17 +42,13 @@
 	}: Props = $props();
 
 	let locked = $derived(disabled || busy);
-	let showChevron = $derived(
-		chevron ?? Boolean((href || onclick) && !children && !busy)
-	);
+	let showChevron = $derived(chevron ?? Boolean((href || onclick) && !children && !busy));
 	let hasTrailing = $derived(Boolean(value || children || badge || showChevron));
 </script>
 
 {#snippet body()}
 	{#if busy}
-		<span class="profile-settings-row__icon profile-settings-row__busy" aria-hidden="true">
-			<Spinner size="sm" block={false} />
-		</span>
+		<span class="profile-settings-row__icon profile-settings-row__busy" aria-hidden="true"></span>
 	{:else if icon}
 		<span
 			class="profile-settings-row__icon"

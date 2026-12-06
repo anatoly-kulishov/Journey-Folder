@@ -1,13 +1,8 @@
-/* Aggregator — blocks in ./blocks/ (scripts/split-app-css.mjs). Tokens → layout.css. */
-/* Core bundle — route-specific blocks imported in nested layouts / pages (P5). */
 @import './blocks/shell.css';
+@import './blocks/shell-nav.css';
 @import './blocks/typography.css';
 @import './blocks/surfaces.css';
-@import './blocks/shared-lists.css';
-@import './blocks/list-search.css';
 @import './blocks/controls.css';
-@import './blocks/catalog.css';
-@import './blocks/workouts.css';
-@import './blocks/screen-misc.css';
+@import './blocks/settings.css';
+@import './blocks/sheets.css';
 @import './blocks/utilities.css';
-@import './blocks/fx.css';
