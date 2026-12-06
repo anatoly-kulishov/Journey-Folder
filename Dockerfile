@@ -1,6 +1,6 @@
 # Runtime image for small RF VPS.
 # Build the app on a machine with enough RAM/disk first:
-#   PUBLIC_SITE_URL=https://www.repdraft.ru npm run build
+#   PUBLIC_SITE_URL=https://your-domain.example npm run build
 # then:
 #   docker compose up -d --build
 

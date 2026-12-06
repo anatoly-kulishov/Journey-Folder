@@ -12,13 +12,13 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const committed = path.join(root, 'src/lib/styles/blocks/tokens.core.generated.css');
 const current = readFileSync(committed, 'utf8');
 
-const tmp = mkdtempSync(path.join(tmpdir(), 'repdraft-tokens-'));
+const tmp = mkdtempSync(path.join(tmpdir(), 'jf-tokens-'));
 const tmpOut = path.join(tmp, 'tokens.core.generated.css');
 
 const build = spawnSync(process.execPath, [path.join(root, 'scripts/build-design-tokens.mjs')], {
 	cwd: root,
 	encoding: 'utf8',
-	env: { ...process.env, REPDRAFT_TOKENS_OUT: tmpOut }
+	env: { ...process.env, JF_TOKENS_OUT: tmpOut }
 });
 
 if (build.status !== 0) {

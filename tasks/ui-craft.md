@@ -7,12 +7,10 @@
 **Sacred loop (мастер):** открыл → нашёл строку → раскрыл на месте → Готово → остался там же.
 **Sacred loop (партнёр):** открыл снимок → время и адрес на первом экране → без приложения.
 
-## Adopt from Repdraft first (не вырезать)
+## Shell kit (держать)
 
-Порядок: сначала перенять практики оболочки, потом уже чистить gym-CSS.
-
-| Слой | Что берём |
-|------|-----------|
+| Слой | Что |
+|------|-----|
 | UI kit | `AppButton`, `AppPanel`, `AppInput`, `App*` + `ui/button|card|sheet|…` |
 | Шрифт | Inter Variable (latin + cyrillic) через `fonts.css` / `--font-body` |
 | Shell | mobile tabbar + desktop sidebar, safe-area, glass pill, vv-keyboard |
@@ -50,7 +48,7 @@ Green = actions and navigation, not whole sections. One primary CTA per cluster.
 
 ## Reject
 
-- Purple / glow marketing FX from gym Repdraft
+- Purple / glow marketing FX
 - Two independent road lists
 - Edit chrome on phone view mode for partner glance
 

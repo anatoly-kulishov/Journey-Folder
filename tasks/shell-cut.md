@@ -1,9 +1,9 @@
-# Fork: Repdraft → Journey Folder
+# Shell cut → Journey Folder
 
 ## Done
 
 - Next.js MVP archived on branch `archive/next-mvp`.
-- Working tree = Repdraft UI shell retargeted to Journey Folder.
+- Working tree = SvelteKit UI shell retargeted to Journey Folder.
 - Gym routes / mobile / media / AI / catalog stripped.
 - TripFile domain + store under `$lib/domain/trip` and `$lib/stores/tripFile`.
 - Screens: `/` Досье, `/glance` Обзор, `/profile`; privacy/terms simplified.

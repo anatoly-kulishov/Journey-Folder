@@ -45,7 +45,7 @@ textarea.field {
 	line-height: 1.35;
 }
 
-/* shadcn inputs → Repdraft field tokens */
+/* shadcn inputs → folder field tokens */
 input[data-slot='input']:not([type='file']),
 textarea[data-slot='textarea'] {
 	border-color: var(--color-field-border);

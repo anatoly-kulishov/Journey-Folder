@@ -1,6 +1,5 @@
 /**
- * Journey Folder design tokens (Repdraft token pipeline).
- * Edit here, then `npm run build:tokens`.
+ * Journey Folder design tokens. Edit here, then `npm run build:tokens`.
  */
 
 export type AppThemeMode = 'dark' | 'light';

@@ -8,14 +8,14 @@ services:
     build:
       context: .
       args:
-        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://www.repdraft.ru}
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
     restart: unless-stopped
     env_file:
       - .env
     environment:
       HOST: 0.0.0.0
       PORT: 3000
-      ORIGIN: ${PUBLIC_SITE_URL:-https://www.repdraft.ru}
+      ORIGIN: ${PUBLIC_SITE_URL:-http://localhost:3000}
       BODY_SIZE_LIMIT: 10M
     expose:
       - '3000'
