@@ -1,5 +1,13 @@
 /* ——— Typography ——— */
 
+html,
+body {
+	font-family: var(--font-body);
+	font-optical-sizing: auto;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
 .page-header {
 	margin-bottom: var(--page-section-gap);
 }

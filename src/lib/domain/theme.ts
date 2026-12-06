@@ -1,16 +1,15 @@
-/** App color scheme. Tokens for `[data-theme='light']` live in `routes/layout.css`. */
+/** App color scheme. Journey Folder MVP is light folder palette. */
 export type AppTheme = 'dark' | 'light';
 
-export const DEFAULT_APP_THEME: AppTheme = 'dark';
+export const DEFAULT_APP_THEME: AppTheme = 'light';
 
-export const THEME_STORAGE_KEY = 'repdraft.theme';
+export const THEME_STORAGE_KEY = 'journey-folder.theme';
 
-/** Cookie mirror for SSR — kept in sync with localStorage in applyAppTheme + app.html boot. */
 export const THEME_COOKIE = THEME_STORAGE_KEY;
 
 export const THEME_META_COLORS: Record<AppTheme, string> = {
-	dark: '#0B0B0C',
-	light: '#F2F2F7'
+	dark: '#285A46',
+	light: '#EBEFEC'
 };
 
 export function parseAppTheme(value: string | null | undefined): AppTheme | null {
@@ -18,18 +17,11 @@ export function parseAppTheme(value: string | null | undefined): AppTheme | null
 	return null;
 }
 
-/**
- * First visit (nothing stored): follow OS when known, else dark.
- * After that the stored value wins until the user toggles.
- * `prefersLight` is from `prefers-color-scheme: light` (null = unknown / SSR).
- */
 export function resolveInitialTheme(
 	stored: string | null | undefined,
-	prefersLight: boolean | null
+	_prefersLight: boolean | null
 ): AppTheme {
 	const parsed = parseAppTheme(stored);
 	if (parsed) return parsed;
-	if (prefersLight === true) return 'light';
-	if (prefersLight === false) return 'dark';
 	return DEFAULT_APP_THEME;
 }

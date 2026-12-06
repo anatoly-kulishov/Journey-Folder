@@ -1,8 +1,6 @@
 <script lang="ts">
 	import * as Sheet from '$lib/components/ui/sheet/index.js';
 	import { lockBackgroundScroll } from '$lib/dom/lockBackgroundScroll';
-	import { translate } from '$lib/i18n/messages';
-	import { resolvedLocale } from '$lib/stores/locale';
 	import { cn } from '$lib/utils.js';
 	import type { Snippet } from 'svelte';
 
@@ -13,7 +11,6 @@
 		label = null,
 		dismissible = true,
 		raised = false,
-		/** Sit on the viewport edge instead of floating above it (iOS-style). */
 		flush = false,
 		onDismiss,
 		children,
@@ -30,8 +27,6 @@
 		children: Snippet;
 		actions?: Snippet | null;
 	} = $props();
-
-	let lang = $derived($resolvedLocale);
 
 	function onOpenChange(next: boolean) {
 		open = next;
@@ -68,12 +63,11 @@
 		aria-labelledby={labelledBy ?? titleId ?? undefined}
 		aria-label={labelledBy || titleId ? undefined : (label ?? undefined)}
 	>
-		<!-- Full-viewport hit target: dimmed area above the card closes the sheet. -->
 		<div class="bottom-sheet__host">
 			<button
 				type="button"
 				class="bottom-sheet__backdrop"
-				aria-label={translate(lang, 'a11y.close')}
+				aria-label="Закрыть"
 				tabindex="-1"
 				onclick={dismissBackdrop}
 			></button>

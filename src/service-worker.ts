@@ -10,8 +10,8 @@ import { build, files, version } from '$service-worker';
  * Vite dev serves uncacheable module URLs under /.svelte-kit and /@id.
  */
 const SW_NAVIGATION_MS = 5000;
-const CACHE = `repdraft-shell-${version}`;
-const MEDIA_CACHE = `repdraft-media-${version}`;
+const CACHE = `journey-folder-shell-${version}`;
+const MEDIA_CACHE = `journey-folder-media-${version}`;
 const APP_SHELL = '/';
 const DEV = import.meta.env.DEV;
 

@@ -1,81 +1,43 @@
 <script lang="ts">
-	import Logo from '$lib/components/Logo.svelte';
+	import BrandMark from '$lib/components/BrandMark.svelte';
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
-	import ThemeToggleIcon from '$lib/components/ThemeToggleIcon.svelte';
 	import { ICON_SIDEBAR } from '$lib/components/icons/sizes';
-	import { userInitials } from '$lib/domain/authFlow';
-	import { translate } from '$lib/i18n/messages';
-	import { resolveUserAvatarUrl } from '$lib/storage/avatarsRepository';
-	import { auth } from '$lib/stores/auth';
-	import { draft, draftHydrated } from '$lib/stores/draft';
-	import { appTheme } from '$lib/stores/theme';
-	import { resolvedLocale } from '$lib/stores/locale';
-	import {
-		BookOpen,
-		ClipboardText as ClipboardList,
-		Barbell as Dumbbell,
-		House,
-		TrendUp as TrendingUp,
-		User as UserRound,
-	} from 'phosphor-svelte';
+	import { APP_VERSION_LABEL } from '$lib/appVersion';
+	import { FolderOpen, MapTrifold, User as UserRound } from 'phosphor-svelte';
 
 	let {
 		path,
-		isActive,
-		hasActiveSession = false
+		isActive
 	}: {
 		path: string;
 		isActive: (href: string) => boolean;
-		hasActiveSession?: boolean;
 	} = $props();
 
-	let lang = $derived($resolvedLocale);
-	let isLight = $derived($appTheme === 'light');
-	let draftCount = $derived($draft.exercises.length);
-	let showDraftNav = $derived($draftHydrated && draftCount > 0);
-	let draftActive = $derived(path.startsWith('/builder'));
-	let profileAvatar = $derived(resolveUserAvatarUrl($auth.user));
-	let profileInitials = $derived(userInitials($auth.user));
-	let profileAvatarBroken = $state(false);
-	let showProfilePhoto = $derived(Boolean(profileAvatar) && !profileAvatarBroken);
-	let profileSignedIn = $derived(Boolean($auth.ready && $auth.sessionKnown && $auth.user));
-
-	$effect(() => {
-		profileAvatar;
-		profileAvatarBroken = false;
-	});
-
-	type NavItem = {
-		href: string;
-		labelKey: string;
-		icon: typeof House;
-		liveDot?: boolean;
-	};
-
-	const mainNav: NavItem[] = [
-		{ href: '/', labelKey: 'nav.tabHome', icon: House, liveDot: true },
-		{ href: '/workouts', labelKey: 'nav.workouts', icon: Dumbbell },
-		{ href: '/exercises', labelKey: 'nav.exercises', icon: BookOpen },
-		{ href: '/progress', labelKey: 'nav.progress', icon: TrendingUp }
-	];
+	const mainNav = [
+		{ href: '/', label: 'Досье', icon: FolderOpen },
+		{ href: '/glance/', label: 'Обзор', icon: MapTrifold },
+		{ href: '/profile', label: 'Профиль', icon: UserRound }
+	] as const;
 </script>
 
-<aside class="shell-sidebar" aria-label={translate(lang, 'nav.main')}>
+<aside class="shell-sidebar" aria-label="Главные экраны">
 	<div class="shell-sidebar-brand">
-		<Logo variant="sidebar" compact />
+		<a class="jf-sidebar-brand" href="/" aria-label="Journey Folder">
+			<BrandMark size={40} />
+			<span class="jf-sidebar-brand-text">
+				<span class="jf-sidebar-brand-name">Journey Folder</span>
+				<span class="jf-sidebar-brand-tag">Путевая папка</span>
+			</span>
+		</a>
 	</div>
 
 	<nav class="shell-sidebar-nav">
-		{#each mainNav as item (item.href + item.labelKey)}
-			{@const showLiveDot = Boolean(item.liveDot && hasActiveSession)}
+		{#each mainNav as item (item.href)}
 			<a
 				class="sidebar-link"
 				data-active={isActive(item.href)}
 				href={item.href}
 				aria-current={isActive(item.href) ? 'page' : undefined}
-				aria-label={showLiveDot
-					? `${translate(lang, item.labelKey)}. ${translate(lang, 'nav.liveActive')}`
-					: undefined}
 			>
 				<span class="sidebar-link-icon" class:is-active={isActive(item.href)}>
 					<LucideIcon
@@ -84,79 +46,51 @@
 						strokeWidth={isActive(item.href) ? 2.25 : undefined}
 					/>
 				</span>
-				<span>{translate(lang, item.labelKey)}</span>
+				<span>{item.label}</span>
 			</a>
 		{/each}
-		{#if showDraftNav}
-			<a
-				class="sidebar-link sidebar-link--draft"
-				data-active={draftActive}
-				href="/builder"
-				aria-current={draftActive ? 'page' : undefined}
-			>
-				<span class="sidebar-link-icon" class:is-active={draftActive}>
-					<LucideIcon
-						icon={ClipboardList}
-						size={ICON_SIDEBAR}
-						strokeWidth={draftActive ? 2.25 : undefined}
-					/>
-				</span>
-				<span class="sidebar-link-draft-label">
-					{translate(lang, 'draft.dockNav', { n: draftCount })}
-				</span>
-			</a>
-		{/if}
 	</nav>
 
 	<div class="shell-sidebar-footer">
-		<button
-			type="button"
-			class="sidebar-link"
-			onclick={() => appTheme.toggle()}
-			title={translate(lang, isLight ? 'settings.themeDark' : 'settings.themeLight')}
-			aria-label={translate(lang, isLight ? 'settings.themeDark' : 'settings.themeLight')}
-		>
-			<span class="sidebar-link-icon" aria-hidden="true">
-				<ThemeToggleIcon isLight={isLight} size={ICON_SIDEBAR} strokeWidth={1.75} />
-			</span>
-			<span>{translate(lang, isLight ? 'settings.themeDark' : 'settings.themeLight')}</span>
-		</button>
-		<a
-			class="sidebar-link"
-			data-active={isActive('/auth')}
-			href="/auth"
-			aria-current={isActive('/auth') ? 'page' : undefined}
-		>
-			<span
-				class="sidebar-link-icon"
-				class:sidebar-link-icon--avatar={profileSignedIn}
-				class:is-active={isActive('/auth')}
-			>
-				{#if showProfilePhoto && profileAvatar}
-					<img
-						class="sidebar-avatar is-photo"
-						src={profileAvatar}
-						alt=""
-						width="24"
-						height="24"
-						referrerpolicy="no-referrer"
-						decoding="async"
-						aria-hidden="true"
-						onerror={() => {
-							profileAvatarBroken = true;
-						}}
-					/>
-				{:else if profileSignedIn && profileInitials}
-					<span class="sidebar-avatar" aria-hidden="true">{profileInitials}</span>
-				{:else}
-					<LucideIcon
-						icon={UserRound}
-						size={ICON_SIDEBAR}
-						strokeWidth={isActive('/auth') ? 2.25 : undefined}
-					/>
-				{/if}
-			</span>
-			<span>{translate(lang, 'nav.profile')}</span>
-		</a>
+		<p class="jf-sidebar-meta">{APP_VERSION_LABEL}</p>
 	</div>
 </aside>
+
+<style>
+	.jf-sidebar-brand {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		min-width: 0;
+		text-decoration: none;
+		color: inherit;
+		padding: 0.15rem 0.2rem;
+	}
+
+	.jf-sidebar-brand-text {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+	}
+
+	.jf-sidebar-brand-name {
+		font-size: 0.8125rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		color: var(--color-ink, #182620);
+	}
+
+	.jf-sidebar-brand-tag {
+		font-size: 0.6875rem;
+		font-weight: 600;
+		color: var(--color-muted, #52635a);
+	}
+
+	.jf-sidebar-meta {
+		margin: 0;
+		padding: 0.5rem 0.75rem;
+		font-size: 0.75rem;
+		font-weight: 650;
+		color: var(--color-muted, #52635a);
+	}
+</style>

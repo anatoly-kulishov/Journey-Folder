@@ -1,28 +1,15 @@
-export const SITE_NAME = 'Repdraft';
+export const SITE_NAME = 'Journey Folder';
 
-/** Public production host (apex redirects here). Used when env/request origin is unusable. */
-export const CANONICAL_SITE_ORIGIN = 'https://www.repdraft.ru';
+/** Public production host when env/request origin is unusable. */
+export const CANONICAL_SITE_ORIGIN = 'https://journey-folder.pages.dev';
 
-/**
- * Square brand mark used as `Organization.logo` (search logo + rich results).
- * `?v=` matches `FAVICON_CACHE_BUST` in scripts/generate-brand-icons.mjs: Google
- * caches the *image*, so a new query string is the only way to make it refetch.
- * Bump both together when the icon art changes.
- */
-export const LOGO_IMAGE_PATH = '/icon-512-v3.png?v=17';
+export const LOGO_IMAGE_PATH = '/icon.svg';
 
-/** Wide lockup for Twitter / messengers. `?v=` matches FAVICON_CACHE_BUST. */
-const DEFAULT_OG_IMAGE = '/og-image.jpg?v=17';
-/**
- * Square mark. Listed as the *first* og:image so Google's SERP tile does not
- * center-crop the wide wordmark. `?v=` matches FAVICON_CACHE_BUST.
- */
-export const OG_SQUARE_IMAGE_PATH = '/og-square.jpg?v=17';
+const DEFAULT_OG_IMAGE = '/icon.svg';
+export const OG_SQUARE_IMAGE_PATH = '/icon.svg';
 
-/** SvelteKit placeholder host baked into prerender HTML when PUBLIC_SITE_URL is unset. */
 const PRERENDER_PLACEHOLDER_HOST = 'sveltekit-prerender';
 
-/** Trim and cap length for meta description tags. */
 export function truncateMeta(text: string, max = 160): string {
 	const trimmed = text.replace(/\s+/g, ' ').trim();
 	if (!trimmed) return '';
@@ -39,7 +26,6 @@ export function formatSeoTitle(pageTitle: string): string {
 	return `${trimmed} · ${SITE_NAME}`;
 }
 
-/** True when origin is safe for canonical / sitemap / og:url (rejects prerender placeholder). */
 export function isUsableSiteOrigin(origin: string): boolean {
 	const trimmed = origin.trim().replace(/\/$/, '');
 	if (!trimmed) return false;
@@ -54,12 +40,10 @@ export function isUsableSiteOrigin(origin: string): boolean {
 	return true;
 }
 
-/** True for production image/CI builds. */
 function isProductionBuild(): boolean {
 	return process.env.NODE_ENV === 'production';
 }
 
-/** Configured canonical origin, or empty when unset / unusable. */
 export function configuredSiteOrigin(): string {
 	const raw =
 		typeof import.meta.env?.PUBLIC_SITE_URL === 'string'
@@ -70,10 +54,6 @@ export function configuredSiteOrigin(): string {
 	return isUsableSiteOrigin(origin) ? origin : '';
 }
 
-/**
- * Absolute origin: env override, else usable request origin.
- * On production prerender (placeholder / empty), falls back to CANONICAL_SITE_ORIGIN.
- */
 export function resolveSiteOrigin(requestOrigin = ''): string {
 	const configured = configuredSiteOrigin();
 	if (configured) return configured;
